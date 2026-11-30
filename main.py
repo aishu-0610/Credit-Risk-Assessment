@@ -3,7 +3,6 @@ from pydantic import BaseModel
 import pandas as pd
 import joblib
 from contextlib import asynccontextmanager
-from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 ml_model = {} #{"model":"credit_risk_model.pkl"}
@@ -40,7 +39,7 @@ class LoanApplication(BaseModel): #Pydantic Model (Validation)
 
 @app.post('/predict')
 def predict(data : LoanApplication):
-    input_df = pd.DataFrame([data.dict()])
+    input_df = pd.DataFrame([data.model_dump()])
 
     probability = ml_model['model'].predict_proba(input_df)[:, 1][0]
 

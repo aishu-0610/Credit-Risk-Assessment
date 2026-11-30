@@ -2,7 +2,7 @@
 
 Predicting whether a borrower will default on a loan, using applicant and loan details. The project compares a Logistic Regression baseline with a tuned XGBoost model. It also covers class imbalance, probability calibration and model explainability with SHAP.
 
-> **Status: in progress.** Modelling is complete and the final model is saved. A FastAPI prediction API (`main.py`) is working. The error analysis (section 15) and a web front end are underway.
+> **Status: in progress.** Modelling is complete and the final model is saved. A FastAPI prediction API (`main.py`) and a web front end (`static/index.html`) are working. The error analysis (section 15) is underway.
 
 ## Dataset
 
@@ -82,7 +82,7 @@ threshold = joblib.load("best_threshold.pkl")
 
 # new_applicants: DataFrame with the same feature columns as the dataset (without loan_status)
 default_prob = model.predict_proba(new_applicants)[:, 1]
-predicted_default = (default_prob > threshold).astype(int)
+predicted_default = (default_prob >= threshold).astype(int)
 ```
 
 ## Prediction API
@@ -91,7 +91,7 @@ predicted_default = (default_prob > threshold).astype(int)
 
 - On startup, it loads `credit_risk_model.pkl` and `best_threshold.pkl`.
 - `POST /predict` takes one loan application and returns the probability of default. It labels the applicant **High Risk** if the probability is at or above the saved threshold, and **Low Risk** otherwise.
-- The empty `static/` folder will hold the web front end (`index.html`), which will be served at `/`.
+- The web front end in `static/index.html` is served at `/`.
 
 **Run it**. Run the notebook first to create the `.pkl` files, then start the server from the project folder:
 
@@ -99,7 +99,7 @@ predicted_default = (default_prob > threshold).astype(int)
 uvicorn main:app --reload
 ```
 
-Interactive API docs are at http://127.0.0.1:8000/docs.
+Open http://127.0.0.1:8000 for the web front end. Interactive API docs are at http://127.0.0.1:8000/docs.
 
 **Example request**
 
@@ -125,7 +125,6 @@ curl -X POST http://127.0.0.1:8000/predict \
 
 ## Next steps
 
-- Build the web front end in `static/` (form for entering applicant details)
 - Add input validation to the API (allowed category values, positive numbers)
 - Finish the false positive / false negative analysis
 - Pick the classification threshold on a validation split, not the test set
@@ -149,7 +148,7 @@ Developed with Python 3.13.
 ├── Credit_Risk.ipynb         # Main notebook: EDA, modelling, evaluation, SHAP
 ├── credit_risk_dataset.csv   # Dataset
 ├── main.py                   # FastAPI prediction API
-├── static/                   # Web front end (in progress)
+├── static/index.html         # Web front end
 ├── requirements.txt          # Python dependencies
 └── README.md
 ```

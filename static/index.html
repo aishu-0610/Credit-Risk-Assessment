@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Credit Risk Assessment</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #1c2333;
+      --muted: #6b7489;
+      --border: #dfe3ec;
+      --accent: #2f5bea;
+      --accent-dark: #2448c4;
+      --low: #1f9d63;
+      --low-bg: #e7f6ee;
+      --high: #d6453d;
+      --high-bg: #fcebea;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: linear-gradient(120deg, #1e2a4a, #2f5bea);
+      color: #fff;
+      padding: 32px 24px 72px;
+    }
+
+    header .inner, main { max-width: 1080px; margin: 0 auto; }
+
+    header h1 { margin: 0 0 6px; font-size: 28px; font-weight: 700; }
+    header p { margin: 0; opacity: 0.85; max-width: 640px; }
+
+    main {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 24px;
+      padding: 0 24px 48px;
+      margin-top: -48px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: 0 4px 20px rgba(28, 35, 51, 0.08);
+      padding: 24px;
+    }
+
+    .card h2 { margin: 0 0 4px; font-size: 18px; }
+    .card .sub { margin: 0 0 20px; color: var(--muted); font-size: 14px; }
+
+    fieldset { border: none; padding: 0; margin: 0 0 20px; }
+
+    legend {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
+
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+    label .hint { font-weight: 400; color: var(--muted); }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(47, 91, 234, 0.15);
+    }
+
+    input[readonly] { background: #f7f8fb; color: var(--muted); }
+
+    .samples { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 13px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .chip:hover { border-color: var(--accent); color: var(--accent); }
+
+    .actions { display: flex; gap: 12px; }
+
+    button.primary {
+      flex: 1;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.primary:hover { background: var(--accent-dark); }
+    button.primary:disabled { opacity: 0.6; cursor: wait; }
+
+    button.secondary {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 18px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    /* Result panel */
+    .result { position: sticky; top: 24px; align-self: start; }
+
+    .placeholder { text-align: center; color: var(--muted); padding: 40px 8px; }
+    .placeholder .icon { font-size: 40px; margin-bottom: 8px; }
+
+    .badge {
+      display: inline-block;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    .badge.low { background: var(--low-bg); color: var(--low); }
+    .badge.high { background: var(--high-bg); color: var(--high); }
+
+    .prob { font-size: 44px; font-weight: 800; line-height: 1; }
+    .prob-label { color: var(--muted); font-size: 14px; margin: 6px 0 20px; }
+
+    .meter {
+      position: relative;
+      height: 12px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--low) 0%, #e9c46a 55%, var(--high) 100%);
+      margin-bottom: 8px;
+    }
+
+    .meter .marker {
+      position: absolute;
+      top: -6px;
+      width: 4px;
+      height: 24px;
+      background: var(--text);
+      border-radius: 2px;
+      transform: translateX(-50%);
+      transition: left 0.4s ease;
+    }
+
+    .meter .threshold {
+      position: absolute;
+      top: -4px;
+      height: 20px;
+      border-left: 2px dashed #ffffff;
+    }
+
+    .scale { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+
+    .details { margin-top: 20px; border-top: 1px solid var(--border); padding-top: 16px; font-size: 14px; }
+    .details div { display: flex; justify-content: space-between; padding: 4px 0; }
+    .details span:first-child { color: var(--muted); }
+
+    .note { margin-top: 16px; font-size: 13px; color: var(--muted); }
+
+    .error {
+      background: var(--high-bg);
+      color: var(--high);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 14px;
+      white-space: pre-line;
+    }
+
+    footer { text-align: center; color: var(--muted); font-size: 13px; padding: 0 24px 32px; }
+
+    @media (max-width: 860px) {
+      main { grid-template-columns: 1fr; }
+      .result { position: static; }
+    }
+
+    @media (max-width: 520px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="inner">
+      <h1>Credit Risk Assessment</h1>
+      <p>Enter the applicant and loan details to estimate the probability of default. Predictions come from a tuned and calibrated XGBoost model.</p>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>Loan application</h2>
+      <p class="sub">All fields are required.</p>
+
+      <div class="samples">
+        <button type="button" class="chip" data-sample="low">Try a low risk example</button>
+        <button type="button" class="chip" data-sample="high">Try a high risk example</button>
+      </div>
+
+      <form id="loan-form" novalidate>
+        <fieldset>
+          <legend>Applicant</legend>
+          <div class="grid">
+            <div>
+              <label for="person_age">Age <span class="hint">(years)</span></label>
+              <input type="number" id="person_age" name="person_age" min="18" max="100" step="1" required>
+            </div>
+            <div>
+              <label for="person_income">Annual income</label>
+              <input type="number" id="person_income" name="person_income" min="1" step="any" required>
+            </div>
+            <div>
+              <label for="person_home_ownership">Home ownership</label>
+              <select id="person_home_ownership" name="person_home_ownership" required>
+                <option value="" disabled selected>Select</option>
+                <option value="RENT">Rent</option>
+                <option value="MORTGAGE">Mortgage</option>
+                <option value="OWN">Own</option>
+                <option value="OTHER">Other</option>
+              </select>
+            </div>
+            <div>
+              <label for="person_emp_length">Employment length <span class="hint">(years)</span></label>
+              <input type="number" id="person_emp_length" name="person_emp_length" min="0" max="60" step="any" required>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Loan</legend>
+          <div class="grid">
+            <div>
+              <label for="loan_intent">Purpose</label>
+              <select id="loan_intent" name="loan_intent" required>
+                <option value="" disabled selected>Select</option>
+                <option value="EDUCATION">Education</option>
+                <option value="MEDICAL">Medical</option>
+                <option value="VENTURE">Venture</option>
+                <option value="PERSONAL">Personal</option>
+                <option value="DEBTCONSOLIDATION">Debt consolidation</option>
+                <option value="HOMEIMPROVEMENT">Home improvement</option>
+              </select>
+            </div>
+            <div>
+              <label for="loan_grade">Loan grade</label>
+              <select id="loan_grade" name="loan_grade" required>
+                <option value="" disabled selected>Select</option>
+                <option value="A">A</option>
+                <option value="B">B</option>
+                <option value="C">C</option>
+                <option value="D">D</option>
+                <option value="E">E</option>
+                <option value="F">F</option>
+                <option value="G">G</option>
+              </select>
+            </div>
+            <div>
+              <label for="loan_amnt">Loan amount</label>
+              <input type="number" id="loan_amnt" name="loan_amnt" min="1" step="any" required>
+            </div>
+            <div>
+              <label for="loan_int_rate">Interest rate <span class="hint">(%)</span></label>
+              <input type="number" id="loan_int_rate" name="loan_int_rate" min="0" max="40" step="0.01" required>
+            </div>
+            <div>
+              <label for="loan_percent_income">Loan to income ratio <span class="hint">(auto)</span></label>
+              <input type="number" id="loan_percent_income" name="loan_percent_income" readonly tabindex="-1">
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Credit history</legend>
+          <div class="grid">
+            <div>
+              <label for="cb_person_default_on_file">Previous default on file</label>
+              <select id="cb_person_default_on_file" name="cb_person_default_on_file" required>
+                <option value="" disabled selected>Select</option>
+                <option value="N">No</option>
+                <option value="Y">Yes</option>
+              </select>
+            </div>
+            <div>
+              <label for="cb_person_cred_hist_length">Credit history length <span class="hint">(years)</span></label>
+              <input type="number" id="cb_person_cred_hist_length" name="cb_person_cred_hist_length" min="0" max="60" step="1" required>
+            </div>
+          </div>
+        </fieldset>
+
+        <div class="actions">
+          <button type="submit" class="primary" id="submit-btn">Assess risk</button>
+          <button type="reset" class="secondary">Clear</button>
+        </div>
+      </form>
+    </section>
+
+    <aside class="card result" id="result">
+      <div class="placeholder">
+        <div class="icon">📊</div>
+        <p>Fill in the application and click <strong>Assess risk</strong> to see the prediction.</p>
+      </div>
+    </aside>
+  </main>
+
+  <footer>Credit Risk Assessment &middot; FastAPI + XGBoost</footer>
+
+  <script>
+    const form = document.getElementById("loan-form");
+    const resultBox = document.getElementById("result");
+    const submitBtn = document.getElementById("submit-btn");
+    const income = document.getElementById("person_income");
+    const amount = document.getElementById("loan_amnt");
+    const ratio = document.getElementById("loan_percent_income");
+
+    const SAMPLES = {
+      low: {
+        person_age: 32, person_income: 85000, person_home_ownership: "MORTGAGE",
+        person_emp_length: 8, loan_intent: "EDUCATION", loan_grade: "A",
+        loan_amnt: 6000, loan_int_rate: 7.5, cb_person_default_on_file: "N",
+        cb_person_cred_hist_length: 9
+      },
+      high: {
+        person_age: 22, person_income: 59000, person_home_ownership: "RENT",
+        person_emp_length: 5, loan_intent: "PERSONAL", loan_grade: "D",
+        loan_amnt: 35000, loan_int_rate: 16.02, cb_person_default_on_file: "Y",
+        cb_person_cred_hist_length: 3
+      }
+    };
+
+    const INT_FIELDS = ["person_age", "cb_person_cred_hist_length"];
+    const TEXT_FIELDS = ["person_home_ownership", "loan_intent", "loan_grade", "cb_person_default_on_file"];
+
+    // Same definition as the dataset: loan amount / income, rounded to 2 decimals
+    function updateRatio() {
+      const inc = parseFloat(income.value);
+      const amt = parseFloat(amount.value);
+      ratio.value = inc > 0 && amt > 0 ? (amt / inc).toFixed(2) : "";
+    }
+
+    income.addEventListener("input", updateRatio);
+    amount.addEventListener("input", updateRatio);
+    form.addEventListener("reset", () => setTimeout(() => { updateRatio(); showPlaceholder(); }, 0));
+
+    document.querySelectorAll("[data-sample]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const sample = SAMPLES[btn.dataset.sample];
+        Object.entries(sample).forEach(([key, value]) => { form.elements[key].value = value; });
+        updateRatio();
+      });
+    });
+
+    function showPlaceholder() {
+      resultBox.innerHTML = `
+        <div class="placeholder">
+          <div class="icon">📊</div>
+          <p>Fill in the application and click <strong>Assess risk</strong> to see the prediction.</p>
+        </div>`;
+    }
+
+    function showError(message) {
+      resultBox.innerHTML = `<h2>Could not assess</h2><p class="sub">Please check the details below.</p>
+        <div class="error"></div>`;
+      resultBox.querySelector(".error").textContent = message;
+    }
+
+    function buildPayload() {
+      const payload = {};
+      const missing = [];
+
+      for (const el of form.elements) {
+        if (!el.name) continue;
+        const value = el.value.trim();
+        if (value === "") { missing.push(el.labels[0].childNodes[0].textContent.trim()); continue; }
+        if (!el.checkValidity()) {
+          throw new Error(`${el.labels[0].childNodes[0].textContent.trim()}: ${el.validationMessage}`);
+        }
+        if (TEXT_FIELDS.includes(el.name)) payload[el.name] = value;
+        else if (INT_FIELDS.includes(el.name)) payload[el.name] = parseInt(value, 10);
+        else payload[el.name] = parseFloat(value);
+      }
+
+      if (missing.length) throw new Error("Missing: " + missing.join(", "));
+      return payload;
+    }
+
+    function showResult(data) {
+      const prob = data.default_probability;
+      const threshold = data.threshold;
+      const high = data.default_prediction === 1;
+      const pct = (prob * 100).toFixed(1);
+
+      resultBox.innerHTML = `
+        <h2>Assessment</h2>
+        <p class="sub">Model output for this application</p>
+        <span class="badge ${high ? "high" : "low"}">${high ? "High Risk" : "Low Risk"}</span>
+        <div class="prob">${pct}%</div>
+        <div class="prob-label">probability of default</div>
+        <div class="meter">
+          <div class="threshold" style="left:${threshold * 100}%"></div>
+          <div class="marker" style="left:0%"></div>
+        </div>
+        <div class="scale"><span>0%</span><span>50%</span><span>100%</span></div>
+        <div class="details">
+          <div><span>Decision threshold</span><span>${(threshold * 100).toFixed(1)}%</span></div>
+          <div><span>Prediction</span><span>${high ? "Likely to default" : "Unlikely to default"}</span></div>
+          <div><span>Loan to income ratio</span><span>${ratio.value}</span></div>
+        </div>
+        <p class="note">Applicants at or above the threshold (dashed line) are flagged as high risk.
+          The threshold was chosen to maximise F1 on the precision recall curve.</p>`;
+
+      // Animate the marker to its position
+      requestAnimationFrame(() => {
+        resultBox.querySelector(".marker").style.left = `${Math.min(Math.max(prob * 100, 0), 100)}%`;
+      });
+    }
+
+    function formatApiError(body) {
+      if (body && Array.isArray(body.detail)) {
+        return body.detail.map(d => `${d.loc[d.loc.length - 1]}: ${d.msg}`).join("\n");
+      }
+      return body && body.detail ? String(body.detail) : "Unexpected server response.";
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      updateRatio();
+
+      let payload;
+      try {
+        payload = buildPayload();
+      } catch (err) {
+        showError(err.message);
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Assessing...";
+
+      try {
+        const response = await fetch("/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const body = await response.json().catch(() => null);
+        if (!response.ok) throw new Error(formatApiError(body));
+        showResult(body);
+      } catch (err) {
+        showError(err.message === "Failed to fetch"
+          ? "Could not reach the API. Make sure the server is running (uvicorn main:app --reload)."
+          : err.message);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Assess risk";
+      }
+    });
+  </script>
+</body>
+</html>
