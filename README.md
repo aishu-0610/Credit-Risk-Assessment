@@ -2,8 +2,6 @@
 
 Predicting whether a borrower will default on a loan, using applicant and loan details. The project compares a Logistic Regression baseline with a tuned XGBoost model. It also covers class imbalance, probability calibration and model explainability with SHAP.
 
-> **Status: in progress.** Modelling is complete and the final model is saved. A FastAPI prediction API (`main.py`) and a web front end (`static/index.html`) are working. The error analysis (section 15) is underway.
-
 ## Dataset
 
 `credit_risk_dataset.csv` is the public Credit Risk Dataset from Kaggle. It has 32,581 loans and 12 columns.
@@ -43,10 +41,10 @@ All work is in [`Credit_Risk.ipynb`](Credit_Risk.ipynb):
 12. **Classification threshold optimization**: choose the threshold that maximizes F1 on the precision-recall curve
 13. **Probability calibration**: Platt (sigmoid) scaling with `CalibratedClassifierCV` and calibration curves
 14. **SHAP interpretation**: global summary plot and a local waterfall plot for a single applicant
-15. **Error analysis** *(in progress)*: looking at false positives and false negatives from the tuned model
+15. **Error analysis**: counting false positives and false negatives from the tuned model
 16. **Save the final model**: find the best threshold for the calibrated model, then save the model and threshold with `joblib`
 
-## Results so far
+## Results
 
 **5-fold cross-validation (training set)**
 
@@ -123,10 +121,10 @@ curl -X POST http://127.0.0.1:8000/predict \
 }
 ```
 
-## Next steps
+## Future work
 
 - Add input validation to the API (allowed category values, positive numbers)
-- Finish the false positive / false negative analysis
+- Look deeper into the false positives and false negatives to find patterns
 - Pick the classification threshold on a validation split, not the test set
 - Use the tuned model consistently for calibration and SHAP
 - Summarize key risk drivers and business takeaways
